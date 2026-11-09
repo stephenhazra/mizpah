@@ -1,6 +1,7 @@
 import { LISTS } from "../lib/filters.js";
-import { SETTING_KEYS, coerceSettings, activeLearned } from "../lib/settings.js";
+import { SETTING_KEYS, MAX_BLOCK_MESSAGE, coerceSettings, activeLearned } from "../lib/settings.js";
 import { parseDomainList } from "../lib/host.js";
+import { normalizeBlockEntry, SHORTS_ENTRY } from "../lib/sites.js";
 
 const $ = (id) => document.getElementById(id);
 const APP_NAME = chrome.runtime.getManifest().short_name;
@@ -55,6 +56,59 @@ function renderUpdate(stats) {
   info.textContent = text;
 }
 
+const readBlocked = async () => coerceSettings(await chrome.storage.local.get("blockedSites")).blockedSites;
+const saveBlocked = (blockedSites) => chrome.storage.local.set({ blockedSites });
+
+async function renderBlocked() {
+  const sites = await readBlocked();
+  const { blockAttempts = {} } = await chrome.storage.local.get("blockAttempts");
+  $("blockedEmpty").hidden = sites.length > 0;
+  $("shorts").checked = sites.some((e) => e.d === SHORTS_ENTRY && e.on);
+  $("blockedList").replaceChildren(
+    ...sites.map((entry) => {
+      const li = document.createElement("li");
+      li.className = entry.on ? "" : "off";
+      const label = document.createElement("div");
+      label.className = "site";
+      const name = document.createElement("strong");
+      name.textContent = entry.d;
+      const hits = blockAttempts[entry.d] || 0;
+      const info = document.createElement("small");
+      info.textContent = entry.on ? `Blocked ${hits} time${hits === 1 ? "" : "s"}` : "Paused";
+      label.append(name, info);
+      const sw = document.createElement("span");
+      sw.className = "switch";
+      sw.innerHTML = '<input type="checkbox" role="switch"><span></span>';
+      const input = sw.querySelector("input");
+      input.checked = entry.on;
+      input.setAttribute("aria-label", `Block ${entry.d}`);
+      input.addEventListener("change", async () => {
+        await saveBlocked((await readBlocked()).map((e) => (e.d === entry.d ? { ...e, on: input.checked } : e)));
+        await renderBlocked();
+      });
+      const del = document.createElement("button");
+      del.textContent = "Remove";
+      del.setAttribute("aria-label", `Remove ${entry.d}`);
+      del.addEventListener("click", async () => {
+        await saveBlocked((await readBlocked()).filter((e) => e.d !== entry.d));
+        await renderBlocked();
+        flash("blockStatus", `Removed ${entry.d}`);
+      });
+      li.append(label, sw, del);
+      return li;
+    })
+  );
+}
+
+async function upsertBlocked(d, on) {
+  const sites = await readBlocked();
+  const found = sites.find((e) => e.d === d);
+  if (found) found.on = on;
+  else if (on) sites.unshift({ d, on });
+  await saveBlocked(sites);
+  await renderBlocked();
+}
+
 async function load() {
   const s = coerceSettings(await chrome.storage.local.get(SETTING_KEYS));
   const stats = await chrome.runtime.sendMessage({ type: "stats" });
@@ -92,10 +146,44 @@ async function load() {
   renderUpdate(stats);
   renderRebuild(stats);
   $("allowlist").value = s.allowlist.join("\n");
+  $("siteBlocker").checked = s.siteBlocker;
+  $("youtubeMusicOnly").checked = s.youtubeMusicOnly;
+  $("blockVerses").checked = s.blockVerses;
+  $("blockMessage").value = s.blockMessage;
+  await renderBlocked();
   $("custom").value = s.customFilters;
 }
 
 $("youtube").addEventListener("change", (e) => chrome.storage.local.set({ youtube: e.target.checked }));
+for (const key of ["siteBlocker", "youtubeMusicOnly", "blockVerses"]) {
+  $(key).addEventListener("change", (e) => chrome.storage.local.set({ [key]: e.target.checked }));
+}
+$("shorts").addEventListener("change", (e) => upsertBlocked(SHORTS_ENTRY, e.target.checked));
+
+$("blockForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const entry = normalizeBlockEntry($("blockInput").value);
+  if (!entry) {
+    flash("blockStatus", "Enter a site like example.com or example.com/path", { keep: true });
+    return;
+  }
+  $("blockInput").value = "";
+  await upsertBlocked(entry, true);
+  flash("blockStatus", `Blocked ${entry}`);
+});
+
+$("saveMessage").addEventListener("click", async () => {
+  const blockMessage = $("blockMessage").value.trim().slice(0, MAX_BLOCK_MESSAGE);
+  await chrome.storage.local.set({ blockMessage });
+  $("blockMessage").value = blockMessage;
+  flash("messageStatus", "Saved");
+});
+
+$("clearCounts").addEventListener("click", async () => {
+  await chrome.runtime.sendMessage({ type: "clearBlockCounts" });
+  await renderBlocked();
+  flash("messageStatus", "Block counts reset");
+});
 $("forgetLearned").addEventListener("click", async () => {
   await chrome.runtime.sendMessage({ type: "clearLearnedPopups" });
   await load();

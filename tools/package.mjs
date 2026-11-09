@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { scanPaths } from "./leak-check.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const INCLUDE = ["LICENSE", "THIRD_PARTY_NOTICES.md", "background.js", "lib", "background", "content", "popup", "options", "icons", "rules", "filters/ads.txt", "filters/trackers.txt", "filters/annoyances.txt"];
+const INCLUDE = ["LICENSE", "THIRD_PARTY_NOTICES.md", "background.js", "lib", "background", "content", "popup", "options", "blocked", "icons", "rules", "filters/ads.txt", "filters/trackers.txt", "filters/annoyances.txt"];
 const TARGETS = ["chrome", "firefox", "safari"];
 const RULESET_ORDER = ["ads", "trackers", "annoyances", "ads-extra", "trackers-extra", "annoyances-extra"];
 const config = JSON.parse(await readFile(join(root, "tools", "release.config.json"), "utf8"));
@@ -31,7 +31,7 @@ if (manifest.description.length > config.descriptionLimit) problems.push(`manife
 if (manifest.update_url) problems.push("manifest must not contain update_url");
 if (targets.includes("safari") && !/^\d+(\.\d+){0,2}$/.test(manifest.version)) problems.push(`version ${manifest.version} is not up to three integers, which Safari requires`);
 if (manifest.externally_connectable) problems.push("manifest must not declare externally_connectable (Chrome warns when it is empty)");
-for (const dir of ["background.js", "background", "lib", "popup", "options", "content"]) {
+for (const dir of ["background.js", "background", "lib", "popup", "options", "content", "blocked"]) {
   const out = spawnSync("grep", ["-rlE", "onMessageExternal|onConnectExternal", join(root, dir)], { encoding: "utf8" }).stdout.trim();
   if (out) {
     console.error(`External messaging listeners need an externally_connectable allowlist first:\n${out}`);

@@ -24,6 +24,9 @@ const handler = (req, res) => {
   } else if (url.pathname === "/chain" && url.searchParams.get("h")) {
     const [next, ...rest] = url.searchParams.get("h").split(",");
     res.writeHead(302, { ...headers, location: `http://${next}/chain?h=${rest.join(",")}` }).end();
+  } else if (url.pathname === "/watch") {
+    const category = url.searchParams.get("v")?.startsWith("music") ? "Music" : "Gaming";
+    res.writeHead(200, { ...headers, "content-type": "text/html" }).end(`${FIXTURE}<script>var ytInitialPlayerResponse={"microformat":{"category":"${category}"}}</script>`);
   } else if (url.pathname.startsWith("/youtubei/")) {
     res.writeHead(200, { ...headers, "content-type": "application/json" }).end(JSON.stringify({ adPlacements: [1], videoDetails: { id: "x" }, playerResponse: { playerAds: [2] } }));
   } else {
@@ -623,6 +626,156 @@ try {
   }, [[["imported.test"], [], true, null], "Imported, but skipped invalid allowlist, blockPopups"]);
   await set({ strictPopupSites: [] });
 
+  // Site blocker
+
+  const BLOCK_URL = `chrome-extension://${ext}/blocked/blocked.html`;
+  const landsOn = async (p, go) => {
+    await p.ev(go).catch(() => {});
+    return waitFor(async () => {
+      const href = await p.ev("location.href").catch(() => "");
+      return href.startsWith(BLOCK_URL) && (await p.ev("document.readyState").catch(() => "")) === "complete" ? href.slice(BLOCK_URL.length) : null;
+    }, { timeout: 8000, interval: 100 });
+  };
+  const blockedSites = async () => (await ev("chrome.storage.local.get('blockedSites')")).blockedSites;
+  const blockPageText = (p) => p.ev(`(async()=>{for(let i=0;i<60&&!document.getElementById('attempts').textContent;i++) await new Promise(r=>setTimeout(r,50));
+    return {message:document.getElementById('message').textContent,attempts:document.getElementById('attempts').textContent,verse:!document.getElementById('verse').hidden,verseText:document.getElementById('verseText').textContent.length>10}})()`);
+
+  await set({ blockedSites: [{ d: "blocked.test", on: true }, { d: "path.test/shorts", on: true }, { d: "paused.test", on: false }] }, async () => (await scriptIds()).includes("site-block"));
+  await check("site-block script runs only on blocked hosts, trusted or not", async () => [await scriptField("site-block", "matches"), (await scriptField("site-block", "excludeMatches")) || []], [["*://*.blocked.test/*", "*://*.path.test/*"], []]);
+  await check("blocked site redirects as a page and inside frames", async () => [
+    await outcome("http://blocked.test/", "main_frame"),
+    await outcome("http://www.blocked.test/x", "sub_frame", "http://other.test")
+  ], ["redirect", "redirect"]);
+  await check("path entry redirects only its path", async () => [
+    await outcome("http://path.test/shorts/x", "main_frame"),
+    await outcome("http://path.test/shorts", "main_frame"),
+    await outcome("http://path.test/", "main_frame"),
+    await outcome("http://path.test/shortsx", "main_frame")
+  ], ["redirect", "redirect", "none", "none"]);
+  await check("paused entries and subresources are not blocked", async () => [await outcome("http://paused.test/", "main_frame"), await outcome("http://blocked.test/a.js", "script")], ["none", "none"]);
+  await check("block rules use ids 5000+ above the trusted-site priority", () =>
+    ev("chrome.declarativeNetRequest.getDynamicRules().then(r=>r.filter(x=>x.action.type==='redirect').map(x=>[x.id,x.priority>100]))"), [[5000, true], [5001, true]]);
+  await check("block rules are not counted as blocked requests", () => ev("chrome.runtime.sendMessage({type:'popupState',tabId:-1,url:'http://blocked.test/'}).then(s=>s.blocked===null||typeof s.blocked==='number')"), true);
+
+  const sb = await attach("http://free.test/");
+  await check("opening a blocked site shows the block page", () => landsOn(sb, "location.href='http://www.blocked.test/page'"), "?site=blocked.test");
+  await check("block page shows the default message, counts the visit, hides verses by default", async () => [
+    await blockPageText(sb),
+    (await ev("chrome.storage.local.get('blockAttempts')")).blockAttempts
+  ], [{ message: "You chose to block this site.", attempts: "You've tried to open this 1 time.", verse: false, verseText: false }, { "blocked.test": 1 }]);
+  await check("block page is styled from extension resources", () => sb.ev("getComputedStyle(document.querySelector('main')).borderRadius"), "16px");
+  await set({ allowlist: ["blocked.test"] });
+  await check("trusting a blocked site does not unblock it", () => outcome("http://blocked.test/", "main_frame", "http://blocked.test"), "redirect");
+  await set({ allowlist: [] });
+  await sb.navigate("http://path.test/");
+  await check("in-page navigation to a blocked path shows the block page", () => landsOn(sb, "history.pushState({},'','/shorts/abc')"), "?site=path.test%2Fshorts");
+  await sb.navigate("http://free.test/");
+  await check("a blocked site embedded in another page is replaced in its frame", async () => {
+    await sb.ev("(()=>{const f=document.createElement('iframe');f.src='http://blocked.test/embed';document.body.append(f);return true})()");
+    const frame = await waitFor(async () => (await send("Target.getTargets")).result.targetInfos.find((t) => t.type === "iframe" && t.url.startsWith(BLOCK_URL)), { timeout: 8000, interval: 100 });
+    return frame?.url.slice(BLOCK_URL.length);
+  }, "?site=blocked.test");
+  await set({ blockMessage: "Back to work", blockVerses: true });
+  await check("custom message and bundled verses show on the block page", async () => {
+    await landsOn(sb, "location.href='http://blocked.test/'");
+    const t = await blockPageText(sb);
+    return [t.message, t.attempts, t.verse, t.verseText];
+  }, ["Back to work", "You've tried to open this 2 times.", true, true]);
+  await set({ blockMessage: "", blockVerses: false });
+  await check("pausing all blocking lifts site blocks too", async () => {
+    await set({ enabled: false }, async () => !(await scriptIds()).includes("site-block"));
+    const r = [await outcome("http://blocked.test/", "main_frame"), (await scriptIds()).includes("site-block")];
+    await set({ enabled: true }, async () => (await scriptIds()).includes("site-block"));
+    return [...r, await outcome("http://blocked.test/", "main_frame")];
+  }, ["none", false, "redirect"]);
+  await check("the site blocker switch turns off only site blocking", async () => {
+    await set({ siteBlocker: false }, async () => !(await scriptIds()).includes("site-block"));
+    const r = [await outcome("http://blocked.test/", "main_frame"), await scriptIds(), (await enabledRulesets()).length];
+    await set({ siteBlocker: true }, async () => (await scriptIds()).includes("site-block"));
+    return r;
+  }, ["none", ["clicks", "cosmetic", "yt-main", "yt-skip"], 6]);
+  await check("each list switch works on its own", async () => {
+    await set({ enabledLists: ["trackers"] }, async () => (await enabledRulesets()).length === 2);
+    const r = [await enabledRulesets(), await scriptIds(), await outcome("http://blocked.test/", "main_frame")];
+    await set({ enabledLists: ["ads", "trackers", "annoyances"] }, async () => (await enabledRulesets()).length === 6);
+    return r;
+  }, [["trackers", "trackers-extra"], ["clicks", "cosmetic", "site-block", "yt-main", "yt-skip"], "redirect"]);
+  await check("pop-up blocking switch leaves the other features on", async () => {
+    await set({ blockPopups: false }, async () => !(await scriptIds()).includes("clicks"));
+    const r = [await scriptIds(), (await enabledRulesets()).length];
+    await set({ blockPopups: true }, async () => (await scriptIds()).includes("clicks"));
+    return r;
+  }, [["cosmetic", "site-block", "yt-main", "yt-skip"], 6]);
+  await check("content scripts can't count block visits or block sites", async () => [
+    await fromContent({ type: "blockedVisit", site: "blocked.test" }),
+    await fromContent({ type: "blockSite", hostname: "evil.test" }),
+    (await blockedSites()).length
+  ], ["no reply", "no reply", 3]);
+
+  await check("options: adding a site normalises it and lists it first", async () => {
+    await opt.reload();
+    await ev(`document.getElementById('blockInput').value=" HTTPS://www.New-Site.test/Path/ "; document.getElementById('blockForm').requestSubmit()`);
+    await waitFor(async () => (await blockedSites()).length === 4, { timeout: 4000, interval: 50 });
+    await waitFor(async () => (await ev("document.querySelectorAll('#blockedList li').length")) === 4, { timeout: 4000, interval: 50 });
+    return [(await blockedSites())[0], await ev("document.querySelector('#blockedList li strong').textContent"), await ev("document.getElementById('blockStatus').textContent")];
+  }, [{ d: "new-site.test/path", on: true }, "new-site.test/path", "Blocked new-site.test/path"]);
+  await check("options: rejects entries that aren't sites", async () => {
+    await ev(`document.getElementById('blockInput').value="com"; document.getElementById('blockForm').requestSubmit()`);
+    await sleep(300);
+    return [(await blockedSites()).length, await ev("document.getElementById('blockStatus').textContent")];
+  }, [4, "Enter a site like example.com or example.com/path"]);
+  await check("options: a row switch pauses an entry and Remove deletes it", async () => {
+    await ev("document.querySelector('#blockedList li input').click()");
+    await waitFor(async () => (await blockedSites())[0].on === false, { timeout: 4000, interval: 50 });
+    const paused = (await blockedSites())[0];
+    await waitFor(async () => (await ev("document.querySelector('#blockedList li button')?.textContent")) === "Remove", { timeout: 4000, interval: 50 });
+    await ev("document.querySelector('#blockedList li button').click()");
+    await waitFor(async () => (await blockedSites()).length === 3, { timeout: 4000, interval: 50 });
+    return [paused, (await blockedSites()).some((e) => e.d === "new-site.test/path")];
+  }, [{ d: "new-site.test/path", on: false }, false]);
+  await check("options: rows show block counts and Reset clears them", async () => {
+    const before = await ev("[...document.querySelectorAll('#blockedList li')].find(li=>li.querySelector('strong').textContent==='blocked.test').querySelector('small').textContent");
+    await ev("document.getElementById('clearCounts').click()");
+    await waitFor(async () => !(await ev("chrome.storage.local.get('blockAttempts')")).blockAttempts, { timeout: 4000, interval: 50 });
+    return before;
+  }, "Blocked 2 times");
+  await check("options: Shorts switch adds and removes the Shorts entry", async () => {
+    await ev("document.getElementById('shorts').click()");
+    await waitFor(async () => (await blockedSites()).some((e) => e.d === "youtube.com/shorts" && e.on), { timeout: 4000, interval: 50 });
+    const on = (await blockedSites())[0];
+    await ev("document.getElementById('shorts').click()");
+    await waitFor(async () => (await blockedSites()).some((e) => e.d === "youtube.com/shorts" && !e.on), { timeout: 4000, interval: 50 });
+    return [on, (await blockedSites())[0]];
+  }, [{ d: "youtube.com/shorts", on: true }, { d: "youtube.com/shorts", on: false }]);
+  await check("options: message and switches save", async () => {
+    await ev(`document.getElementById('blockMessage').value="  Not now  "; document.getElementById('saveMessage').click(); document.getElementById('blockVerses').click(); document.getElementById('youtubeMusicOnly').click(); true`);
+    await waitFor(async () => (await ev("chrome.storage.local.get('youtubeMusicOnly')")).youtubeMusicOnly === true, { timeout: 4000, interval: 50 });
+    const got = await ev("chrome.storage.local.get(['blockMessage','blockVerses','youtubeMusicOnly'])");
+    await ev("document.getElementById('blockVerses').click(); document.getElementById('youtubeMusicOnly').click(); true");
+    return got;
+  }, { blockMessage: "Not now", blockVerses: true, youtubeMusicOnly: true });
+  await set({ blockMessage: "", blockVerses: false, youtubeMusicOnly: false });
+  await check("import: blocked sites import and bad values are reported", async () => {
+    await importBackup({ blockedSites: [{ d: "imp.test", on: true }], blockMessage: 5 }, true);
+    await waitFor(async () => (await ev("document.getElementById('backupStatus').textContent")) !== "", { timeout: 4000, interval: 50 });
+    return [await blockedSites(), await ev("document.getElementById('backupStatus').textContent")];
+  }, [[{ d: "imp.test", on: true }], "Imported, but skipped invalid blockMessage"]);
+
+  await check("popup: Block this site blocks the host and reloads the tab", async () => {
+    await sb.navigate("http://popup-block.test/");
+    const tabId = await ev("chrome.tabs.query({}).then(t=>t.find(x=>(x.url||'').startsWith('http://popup-block.test/')).id)");
+    const pop = await attach(`chrome-extension://${ext}/popup/popup.html?tab=${tabId}`);
+    await waitFor(async () => (await pop.ev("document.getElementById('host').textContent").catch(() => "")) === "popup-block.test", { timeout: 8000, interval: 100 });
+    const shown = await pop.ev("!document.getElementById('blockSite').hidden");
+    await pop.ev("document.getElementById('blockSite').click()").catch(() => {});
+    const landed = await landsOn(sb, "true");
+    await pop.close().catch(() => {});
+    return [shown, landed, (await blockedSites())[0]];
+  }, [true, "?site=popup-block.test", { d: "popup-block.test", on: true }]);
+  await sb.close();
+  await set({ blockedSites: [] }, async () => !(await scriptIds()).includes("site-block"));
+  await ev("chrome.storage.local.remove('blockAttempts')");
+
   // Update cleanup on a staged copy
 
   await check("an update clears downloaded rules and old browsing data", async () => {
@@ -698,7 +851,27 @@ try {
   await check("youtube: Response.text strips ad keys on player URLs", () => yt.ev(`fetch('/youtubei/v1/player').then(r=>r.text()).then(t=>/adPlacements|playerAds/.test(t))`), false);
   await check("youtube: ytInitialPlayerResponse setter prunes", () => yt.ev(`(()=>{window.ytInitialPlayerResponse={adPlacements:[1],videoDetails:{}};return JSON.stringify(window.ytInitialPlayerResponse)})()`), '{"videoDetails":{}}');
   await check("youtube: bodies without ads are returned untouched", () => yt.ev(`new Response('{"a":1}').text()`), '{"a":1}');
+  await set({ blockedSites: [{ d: "youtube.com/shorts", on: true }], youtubeMusicOnly: true }, async () => (await scriptField("site-block", "matches"))?.length === 1);
+  await yt.reload();
+  await check("youtube: Shorts shelves are hidden when Shorts are blocked", () =>
+    yt.ev(`(async()=>{const e=document.createElement('ytd-reel-shelf-renderer');e.textContent='s';document.body.append(e);
+      for(let i=0;i<80&&getComputedStyle(e).display!=='none';i++) await new Promise(r=>setTimeout(r,50));return getComputedStyle(e).display})()`), "none");
+  await check("youtube: music videos stay playable in music-only mode", async () => {
+    await yt.navigate("https://www.youtube.com/watch?v=music1");
+    await sleep(1500);
+    return yt.ev("location.href");
+  }, "https://www.youtube.com/watch?v=music1");
+  await check("youtube: other videos show the block page in music-only mode", () => landsOn(yt, "history.pushState({},'','/watch?v=game1')"), "?site=youtube.com&reason=Only+music+videos+are+allowed");
+  await yt.navigate("https://www.youtube.com/");
+  await check("youtube: Shorts pages show the block page", () => landsOn(yt, "location.href='/shorts/abc'"), "?site=youtube.com%2Fshorts");
+  await set({ blockedSites: [], youtubeMusicOnly: false }, async () => !(await scriptIds()).includes("site-block"));
   await yt.close();
+  await check("youtube ad scripts don't depend on the ads list", async () => {
+    await set({ enabledLists: ["trackers"] }, async () => (await enabledRulesets()).length === 2);
+    const ids = (await scriptIds()).filter((id) => id.startsWith("yt-"));
+    await set({ enabledLists: ["ads", "trackers", "annoyances"] }, async () => (await enabledRulesets()).length === 6);
+    return ids;
+  }, ["yt-main", "yt-skip"]);
   await check("youtube scripts are not registered when the setting is off", async () => {
     await set({ youtube: false }, async () => !(await scriptIds()).includes("yt-main"));
     const off = await scriptIds();

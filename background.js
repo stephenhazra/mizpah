@@ -1,6 +1,7 @@
 import { LISTS, parseFilterList } from "./lib/filters.js";
 import { DEFAULTS, SETTING_KEYS } from "./lib/settings.js";
 import { hostCandidates, normalizeHost, isAllowlisted, isSiteHost, hostOf } from "./lib/host.js";
+import { activeBlocks, findBlock, normalizeBlockEntry, isYouTubeHost, shortsBlocked, blockPagePath } from "./lib/sites.js";
 import { getSettings, readSettings, saveSettings, forgetSettings } from "./background/settings.js";
 import { CUSTOM_RULE_START, REMOTE_RULE_START, customFilters, queueApply, applied } from "./background/apply.js";
 import { pageSelectors, tokenSelectors, insertSelectors, forgetRemoteCosmetic, forgetDocuments } from "./background/cosmetic.js";
@@ -8,9 +9,10 @@ import { REBUILD_NOTIFICATION, REMOTE_STORAGE_KEYS, readJson, refreshOnce, isRef
 import { recordClick, popupCount, forgetPopupMatcher, clearLearnedData } from "./background/popup-guard.js";
 
 const APPLY_KEYS = [...SETTING_KEYS, "remoteNetwork", "remoteDisabled", "remoteRetired"];
-const CONTENT_MESSAGES = new Set(["cosmetic", "cosmeticTokens", "userClick", "addFilter"]);
+const CONTENT_MESSAGES = new Set(["cosmetic", "cosmeticTokens", "userClick", "addFilter", "siteCheck"]);
 const MAX_TOKENS = 5000;
 const MAX_FILTER_LENGTH = 1000;
+const MAX_COUNTED_SITES = 1000;
 
 async function tabBlockedCount(tabId) {
   try {
@@ -72,6 +74,18 @@ function pickerFilter(line, senderHost) {
   return parsed.network.length === 0 && parsed.cosmetic.length === 1 ? line : null;
 }
 
+async function siteVerdict(url) {
+  const settings = await getSettings();
+  const entries = activeBlocks(settings);
+  const hostname = hostOf(url);
+  const youtube = isYouTubeHost(hostname);
+  return {
+    block: findBlock(url, entries)?.d || null,
+    shorts: youtube && shortsBlocked(entries),
+    musicOnly: youtube && settings.enabled && settings.siteBlocker && settings.youtubeMusicOnly
+  };
+}
+
 const handlers = {
   async cosmetic(msg, sender) {
     const hostname = hostOf(sender.url || "");
@@ -86,6 +100,32 @@ const handlers = {
   },
   async userClick(msg, sender) {
     if (sender.tab) await recordClick(sender, msg.href);
+    return true;
+  },
+  async siteCheck(msg, sender) {
+    const own = sender.url || "";
+    const url = typeof msg.url === "string" && hostOf(msg.url) === hostOf(own) ? msg.url : own;
+    return siteVerdict(url);
+  },
+  async blockSite({ hostname }) {
+    const entry = typeof hostname === "string" ? normalizeBlockEntry(hostname) : "";
+    if (!entry || entry.includes("/")) return false;
+    const { blockedSites } = await readSettings();
+    const rest = blockedSites.filter((e) => e.d !== entry);
+    await saveSettings({ blockedSites: [{ d: entry, on: true }, ...rest] });
+    queueApply();
+    return true;
+  },
+  async blockedVisit({ site }) {
+    if (typeof site !== "string" || !normalizeBlockEntry(site)) return null;
+    const { blockAttempts = {} } = await chrome.storage.local.get("blockAttempts");
+    if (!(site in blockAttempts) && Object.keys(blockAttempts).length >= MAX_COUNTED_SITES) return null;
+    blockAttempts[site] = (blockAttempts[site] || 0) + 1;
+    await chrome.storage.local.set({ blockAttempts });
+    return blockAttempts[site];
+  },
+  async clearBlockCounts() {
+    await chrome.storage.local.remove("blockAttempts");
     return true;
   },
   async armPicker({ tabId }) {
@@ -106,7 +146,8 @@ const handlers = {
       blocked: await tabBlockedCount(tabId),
       rebuild: listUpdate?.rebuild || [],
       popupsClosed: await popupCount(tabId),
-      strictPopups: hostname ? isAllowlisted(hostname, settings.strictPopupSites) : false
+      strictPopups: hostname ? isAllowlisted(hostname, settings.strictPopupSites) : false,
+      siteBlocker: settings.siteBlocker
     };
   },
   async setEnabled({ enabled }) {
@@ -170,6 +211,12 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (keys.includes("remotePopup") || keys.includes("learnedPopups")) forgetPopupMatcher();
   if (keys.some((k) => SETTING_KEYS.includes(k))) forgetSettings();
   if (keys.some((k) => APPLY_KEYS.includes(k))) queueApply();
+});
+
+chrome.webNavigation?.onHistoryStateUpdated?.addListener(async ({ tabId, frameId, url }) => {
+  if (frameId !== 0) return;
+  const { block } = await siteVerdict(url);
+  if (block) chrome.tabs.update(tabId, { url: chrome.runtime.getURL(blockPagePath(block)) }).catch(() => {});
 });
 
 chrome.webNavigation?.onCommitted.addListener((d) => {

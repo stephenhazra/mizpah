@@ -10,7 +10,8 @@ A Manifest V3 Chrome extension that blocks ads, trackers and annoyances.
 - **YouTube ad removal** that strips ad data from player responses and skips any ad that still plays.
 - **Element picker** to hide anything on a page and save it as a custom filter.
 - **Custom filters** in Adblock Plus / uBlock Origin syntax.
-- **Trusted sites** to turn blocking off per domain, and a global pause switch.
+- **Site blocker** that shows a block page instead of sites or paths you choose, including when another page embeds them, with an optional message and bundled Bible verses. It can also block YouTube Shorts and, optionally, YouTube videos outside the Music category.
+- **Trusted sites** to turn blocking off per domain, a switch for each feature, and a global pause switch that overrides them all.
 - **Badge count** of blocked requests per tab.
 - **Backup** export and import of settings.
 - **Automatic list updates** once a day, with an "Update now" button in Settings.
@@ -142,9 +143,10 @@ node tools/package.mjs
 - `manifest.json` declares the extension.
 - `background.js` is the service worker entry: message handlers and lifecycle events.
 - `background/` holds the worker modules: `apply.js` (rulesets, dynamic rules, content-script registration), `cosmetic.js` (cosmetic CSS injection), `lists.js` (daily list updates and the rebuild notice), `popup-guard.js` (pop-up closing) and `settings.js` (cached settings).
-- `lib/filters.js` is the filter parser, shared by the background worker and the build tool. `lib/host.js`, `lib/popup.js` and `lib/settings.js` hold host helpers, the pop-up matcher and the settings schema.
+- `lib/filters.js` is the filter parser, shared by the background worker and the build tool. `lib/host.js`, `lib/popup.js`, `lib/settings.js` and `lib/sites.js` hold host helpers, the pop-up matcher, the settings schema and the site-blocker rules.
 - `filters/*.txt` holds the source filter lists, and `rules/` holds the generated rulesets and per-list cosmetic files.
-- `content/` holds the cosmetic loader, click reporter, element picker, strict pop-up and YouTube scripts.
+- `content/` holds the cosmetic loader, click reporter, element picker, strict pop-up, site-blocker and YouTube scripts.
+- `blocked/` holds the block page and its bundled verses.
 - `tools/cdp.mjs` is the headless-Chrome harness shared by the smoke, real-site and store-asset scripts.
 - `popup/` and `options/` hold the UI.
 

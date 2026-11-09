@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULTS, SETTING_KEYS, LEARNED_POPUP_TTL_MS, coerceSettings, activeLearned } from "../lib/settings.js";
+import { DEFAULTS, SETTING_KEYS, LEARNED_POPUP_TTL_MS, MAX_BLOCK_MESSAGE, coerceSettings, activeLearned } from "../lib/settings.js";
 import { LISTS } from "../lib/filters.js";
 
 describe("DEFAULTS", () => {
@@ -17,7 +17,10 @@ describe("coerceSettings", () => {
     assert.deepEqual(coerceSettings({}), DEFAULTS);
   });
   test("keeps valid values", () => {
-    const stored = { enabled: false, allowlist: ["a.com"], enabledLists: ["ads"], customFilters: "x", youtube: false, autoUpdate: false, blockPopups: false, strictPopupSites: ["b.com"] };
+    const stored = {
+      enabled: false, allowlist: ["a.com"], enabledLists: ["ads"], customFilters: "x", youtube: false, autoUpdate: false, blockPopups: false, strictPopupSites: ["b.com"],
+      siteBlocker: false, blockedSites: [{ d: "c.com/path", on: false }], blockMessage: "Go outside", blockVerses: true, youtubeMusicOnly: true
+    };
     assert.deepEqual(coerceSettings(stored), stored);
   });
   test("bad types fall back to defaults and are reported", () => {
@@ -74,6 +77,45 @@ describe("coerceSettings host and list validation", () => {
     assert.deepEqual(out.allowlist, ["a.com", "localhost"]);
     assert.deepEqual(out.enabledLists, ["ads"]);
     assert.deepEqual(rejected, []);
+  });
+});
+
+describe("site blocker settings", () => {
+  test("defaults: blocker on with an empty list, extras off", () => {
+    const d = coerceSettings({});
+    assert.deepEqual([d.siteBlocker, d.blockedSites, d.blockMessage, d.blockVerses, d.youtubeMusicOnly], [true, [], "", false, false]);
+  });
+  test("invalid blockedSites entries are dropped and the key is reported", () => {
+    const rejected = [];
+    const out = coerceSettings({
+      blockedSites: [
+        { d: "a.com", on: true },
+        { d: "b.com/x", on: false },
+        "c.com",
+        { d: "com", on: true },
+        { d: "github.io", on: true },
+        { d: "A.com", on: true },
+        { d: "www.a.com", on: true },
+        { d: "a.com/", on: true },
+        { d: "a.com/x y", on: true },
+        { d: "a.com/*", on: true },
+        { d: "a.com", on: "yes" },
+        { d: `a.com/${"x".repeat(600)}`, on: true },
+        null
+      ]
+    }, rejected);
+    assert.deepEqual(out.blockedSites, [{ d: "a.com", on: true }, { d: "b.com/x", on: false }]);
+    assert.deepEqual(rejected, ["blockedSites"]);
+  });
+  test("an over-long block message falls back to the default", () => {
+    const rejected = [];
+    assert.equal(coerceSettings({ blockMessage: "x".repeat(MAX_BLOCK_MESSAGE + 1) }, rejected).blockMessage, "");
+    assert.deepEqual(rejected, ["blockMessage"]);
+    assert.equal(coerceSettings({ blockMessage: "x".repeat(MAX_BLOCK_MESSAGE) }).blockMessage.length, MAX_BLOCK_MESSAGE);
+  });
+  test("non-boolean switches fall back to defaults", () => {
+    const out = coerceSettings({ siteBlocker: "no", blockVerses: 1, youtubeMusicOnly: null });
+    assert.deepEqual([out.siteBlocker, out.blockVerses, out.youtubeMusicOnly], [true, false, false]);
   });
 });
 
