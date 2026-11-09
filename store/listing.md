@@ -8,19 +8,20 @@ Paste these into the Developer Dashboard.
 
 **Language:** English
 
-**Summary** (from manifest, 109 of 132 characters)
+**Summary** (from manifest, 105 of 132 characters)
 
-Blocks ads, trackers, pop-ups and cookie banners. Fast, private, built on EasyList with daily filter updates.
+Blocks ads, trackers, pop-ups, cookie banners and sites you choose. Private, with daily EasyList updates.
 
 **Description**
 
-Mizpah (Hebrew for "watchtower") blocks ads, trackers, pop-ups and cookie banners on every site, using the same public filter lists that other ad blockers use.
+Mizpah (Hebrew for "watchtower") blocks unwanted web content: ads, trackers, pop-ups and cookie banners on every site, using the same public filter lists that other ad blockers use, plus any site you decide to block.
 
 WHAT IT BLOCKS
 • Ads: banner, video, sticky and native ads, including YouTube ads
 • Trackers: analytics, tracking pixels and fingerprinting scripts
 • Pop-ups: pop-up and pop-under ad tabs, closed the moment they open
 • Annoyances: cookie banners, newsletter pop-ups and social widgets
+• Sites you choose: whole sites or single sections, such as YouTube Shorts, replaced by a calm block page, even when another page embeds them. Optionally block YouTube videos outside the Music category
 
 HOW IT WORKS
 • Built on Chrome's modern blocking engine, so pages load faster and nothing slows your browser down
@@ -33,39 +34,40 @@ YOU STAY IN CONTROL
 • Hide anything on a page with the element picker
 • Block every pop-up on a site with strict pop-up mode
 • Add your own filters in Adblock Plus or uBlock Origin syntax
-• Turn each filter list on or off
+• Turn each filter list and feature on or off, or pause everything at once
+• Add your own message to the block page, with an optional Bible verse (bundled, never downloaded)
 • Export and import your settings
 
 PRIVATE BY DESIGN
-Mizpah collects no data. No analytics, no accounts, no tracking. Everything runs on your device: your settings, the sites learned from pop-ups it closed and the blocked counts stay there, and Settings › Clear learned data removes them.
+Mizpah collects no data. No analytics, no accounts, no tracking. Everything runs on your device: your settings, your blocked sites, the sites learned from pop-ups it closed and the blocked counts stay there, and Settings can clear them at any time.
 
 ## Privacy practices tab
 
 **Single purpose**
 
-Mizpah blocks advertisements, trackers, pop-ups and page annoyances while the user browses the web.
+Mizpah blocks unwanted web content while the user browses: advertisements, trackers, pop-ups, page annoyances, and the sites, pages or videos the user chooses to block.
 
 **Permission justifications**
 
-declarativeNetRequest: Blocks requests to ad and tracker servers using built-in filter rules.
+declarativeNetRequest: Blocks requests to ad and tracker servers using built-in filter rules, and redirects sites the user chose to block to the extension's block page.
 
 declarativeNetRequestFeedback: Shows the number of requests blocked on the current page in the toolbar popup.
 
-storage: Saves the user's settings, trusted sites and custom filters on the device.
+storage: Saves the user's settings, trusted sites, blocked sites and custom filters on the device.
 
 unlimitedStorage: Stores the daily-updated filter lists, which are larger than the default storage quota.
 
-scripting: Injects the styles that hide ad elements, and the element picker the user starts from the popup.
+scripting: Injects the styles that hide ad elements, the element picker the user starts from the popup, and the check that blocks in-page navigation to sites the user chose to block. That check runs only on those sites.
 
-webNavigation: Detects when a page opens a new tab, so pop-up ad tabs can be identified.
+webNavigation: Detects when a page opens a new tab, so pop-up ad tabs can be identified, and detects in-page navigation to a page the user chose to block.
 
 webRequest: Observes the redirects a newly opened tab follows, which webNavigation does not report, so pop-up ad tabs that bounce through ad servers can be closed. It does not modify or block requests.
 
 alarms: Schedules the daily filter-list update.
 
-Host permission (all sites): Ads and trackers appear on every site, so filtering must work wherever the user browses.
+Host permission (all sites): Ads and trackers appear on every site, so filtering must work wherever the user browses. Redirecting a blocked site to the block page also needs access to that site.
 
-**Remote code:** No, I am not using remote code. (The extension downloads filter lists, which are data, not code.)
+**Remote code:** No, I am not using remote code. (The extension downloads filter lists, which are data, not code. The block page and its verses are bundled.)
 
 **Data usage:** Check none of the data types. Then tick all three certifications:
 • I do not sell or transfer user data to third parties, outside of the approved use cases

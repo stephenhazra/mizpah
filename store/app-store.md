@@ -26,21 +26,22 @@ Block ads, trackers & pop-ups
 
 **Availability:** All countries and regions
 
-## Version 1.0.0
+## Version 1.2.0
 
 **Promotional text** (170 max)
 
-Ads, trackers, pop-ups and cookie banners, blocked in Safari. Built on EasyList with daily filter updates. No data collected.
+Ads, trackers, pop-ups, cookie banners and the sites you choose, blocked in Safari. Built on EasyList with daily filter updates. No data collected.
 
 **Description** (4000 max)
 
-Mizpah (Hebrew for "watchtower") blocks ads, trackers, pop-ups and cookie banners in Safari, using the same filter lists trusted by the major ad blockers.
+Mizpah (Hebrew for "watchtower") blocks unwanted web content in Safari: ads, trackers, pop-ups and cookie banners, using the same filter lists trusted by the major ad blockers, plus any site you decide to block.
 
 WHAT IT BLOCKS
 • Ads: banner, video, sticky and native ads
 • Trackers: analytics, tracking pixels and fingerprinting scripts
 • Pop-ups: pop-up and pop-under ad tabs, closed the moment they open
 • Annoyances: cookie banners, newsletter pop-ups and social widgets
+• Sites you choose: whole sites or single sections, such as YouTube Shorts, replaced by a calm block page. Optionally block YouTube videos outside the Music category
 
 HOW IT WORKS
 • Built on Safari's native content blocking, so pages load faster
@@ -53,7 +54,8 @@ YOU STAY IN CONTROL
 • Hide anything on a page with the element picker
 • Block every pop-up on a site with strict pop-up mode
 • Add your own filters in Adblock Plus or uBlock Origin syntax
-• Turn each filter list on or off
+• Turn each filter list and feature on or off, or pause everything at once
+• Add your own message to the block page, with an optional Bible verse (bundled, never downloaded)
 
 PRIVATE BY DESIGN
 Mizpah collects no data. No accounts, no analytics, no tracking. Everything runs on your device.
@@ -64,7 +66,7 @@ Mac: Safari › Settings › Extensions. Tick Mizpah Ad Blocker, then set Other 
 
 **Keywords** (100 max, comma-separated)
 
-adblock,ad blocker,content blocker,privacy,tracker,popup,safari,cookie,block ads,filter
+adblock,ad blocker,content blocker,privacy,tracker,popup,cookie,block ads,site blocker,block sites
 
 **Support URL:** https://github.com/stephenhazra/mizpah/issues
 
@@ -74,11 +76,13 @@ adblock,ad blocker,content blocker,privacy,tracker,popup,safari,cookie,block ads
 
 **Copyright:** 2026 Stephen Hazra
 
-**What's New:** leave empty for the first version.
+**What's New** (1.2.0)
+
+Block any site, or just part of one such as YouTube Shorts, with a calm block page. Turn each feature on or off on its own. Optional Bible verses on the block page, bundled with the app.
 
 ## App Privacy
 
-Choose **Data Not Collected**. Mizpah collects no data, and nothing is sent anywhere except plain downloads of the public filter lists. Settings, sites learned from closed pop-ups and blocked counts are stored only on the device.
+Choose **Data Not Collected**. Mizpah collects no data, and nothing is sent anywhere except plain downloads of the public filter lists. Settings, blocked sites, sites learned from closed pop-ups and blocked counts are stored only on the device. The block page and its verses are bundled.
 
 ## App Review information
 
@@ -92,7 +96,9 @@ To test on iPhone or iPad: open Settings › Apps › Safari › Extensions › 
 
 To test on Mac: open Safari › Settings › Extensions, tick Mizpah Ad Blocker, click Edit Websites and set Other Websites to Allow. Then visit an ad-supported site and click the Mizpah button in the toolbar.
 
-The extension downloads public filter lists from easylist.to and secure.fanboy.co.nz once a day. These are data files, not code. The source code is at https://github.com/stephenhazra/mizpah.
+To test the site blocker: open Mizpah's settings (Mac: Safari › Settings › Extensions › Mizpah Ad Blocker › Preferences; iPhone and iPad: Mizpah's controls › Settings), type example.com under Site blocker and tap Block. Opening https://example.com in Safari now shows Mizpah's block page. "Block YouTube Shorts" does the same for youtube.com/shorts.
+
+The extension downloads public filter lists from easylist.to and secure.fanboy.co.nz once a day. These are data files, not code. The block page and its Bible verses are bundled; nothing else is downloaded. The source code is at https://github.com/stephenhazra/mizpah.
 
 ## Screenshots
 
@@ -110,6 +116,6 @@ Upload from `store/apple/`:
 2. Run `tools/safari.sh` to regenerate the Xcode project with the App Store settings.
 3. Put your Apple team ID in `platforms/team.local` (gitignored) or set `APPLE_TEAM_ID`, then run `tools/apple-archive.sh`. It archives both apps into `dist/apple` without writing the team ID into the project.
 4. Open each archive in Xcode's Organizer (Window › Organizer) and click Distribute App › App Store Connect.
-5. In App Store Connect, attach both builds to version 1.0.0, add the screenshots, and submit for review.
+5. In App Store Connect, attach both builds to the new version, add the screenshots, and submit for review.
 
 For later versions, raise `version` in `manifest.json` and set a higher build number, for example `BUILD_NUMBER=2 tools/safari.sh`.
