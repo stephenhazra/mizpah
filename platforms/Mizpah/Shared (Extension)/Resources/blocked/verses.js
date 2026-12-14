@@ -1,0 +1,22 @@
+export const VERSES = [
+  ["Philippians 4:13", "I can do all things through Christ, who strengthens me."],
+  ["Proverbs 16:3", "Commit your deeds to Yahweh, and your plans shall succeed."],
+  ["Colossians 3:23", "And whatever you do, work heartily, as for the Lord, and not for men,"],
+  ["Proverbs 4:25", "Let your eyes look straight ahead. Fix your gaze directly before you."],
+  ["Galatians 6:9", "Let us not be weary in doing good, for we will reap in due season, if we don’t give up."],
+  ["Isaiah 40:31", "But those who wait for Yahweh will renew their strength. They will mount up with wings like eagles. They will run, and not be weary. They will walk, and not faint."],
+  ["Joshua 1:9", "Haven’t I commanded you? Be strong and courageous. Don’t be afraid. Don’t be dismayed, for Yahweh your God is with you wherever you go."],
+  ["Psalms 90:12", "So teach us to count our days, that we may gain a heart of wisdom."],
+  ["Proverbs 21:5", "The plans of the diligent surely lead to profit; and everyone who is hasty surely rushes to poverty."],
+  ["1 Corinthians 10:13", "No temptation has taken you except what is common to man. God is faithful, who will not allow you to be tempted above what you are able, but will with the temptation also make the way of escape, that you may be able to endure it."],
+  ["Ephesians 5:15-16", "Therefore watch carefully how you walk, not as unwise, but as wise; redeeming the time, because the days are evil."],
+  ["Hebrews 12:1", "Therefore let us also, seeing we are surrounded by so great a cloud of witnesses, lay aside every weight and the sin which so easily entangles us, and let us run with perseverance the race that is set before us,"],
+  ["Proverbs 13:4", "The soul of the sluggard desires, and has nothing, but the desire of the diligent shall be fully satisfied."],
+  ["Matthew 6:33", "But seek first God’s Kingdom, and his righteousness; and all these things will be given to you as well."],
+  ["Romans 12:2", "Don’t be conformed to this world, but be transformed by the renewing of your mind, so that you may prove what is the good, well-pleasing, and perfect will of God."],
+  ["2 Timothy 1:7", "For God didn’t give us a spirit of fear, but of power, love, and self-control."],
+  ["Psalms 119:37", "Turn my eyes away from looking at worthless things. Revive me in your ways."],
+  ["Proverbs 14:23", "In all hard work there is profit, but the talk of the lips leads only to poverty."],
+  ["James 1:12", "Blessed is the man who endures temptation, for when he has been approved, he will receive the crown of life, which the Lord promised to those who love him."],
+  ["Psalms 46:10", "Be still, and know that I am God. I will be exalted among the nations. I will be exalted in the earth."]
+];

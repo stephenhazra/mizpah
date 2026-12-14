@@ -51,6 +51,18 @@ shutil.copy(os.path.join(src, "Main.html"), os.path.join(app_res, "Base.lproj", 
 for name in ("Style.css", "Script.js"):
     shutil.copy(os.path.join(src, name), os.path.join(app_res, name))
 shutil.copy(os.path.join(src, "AppIcon", "mac-icon-128@2x.png"), os.path.join(app_res, "Icon.png"))
+shutil.copy(os.path.join(src, "ViewController.swift"), os.path.join(proj, "Shared (App)", "ViewController.swift"))
+
+board = os.path.join(proj, "macOS (App)", "Base.lproj", "Main.storyboard")
+with open(board) as f:
+    xml = f.read()
+xml = re.sub(r'\n\s*<subviews>\s*<wkWebView.*?</wkWebView>\s*</subviews>', "", xml, flags=re.S)
+xml = re.sub(r'\n\s*<connections>\s*<outlet property="webView"[^>]*/>\s*</connections>', "", xml)
+xml = re.sub(r'\n\s*<plugIn identifier="com\.apple\.WebKit2?IBPlugin"[^>]*/>', "", xml)
+if "wkWebView" in xml or 'property="webView"' in xml:
+    sys.exit("could not remove the web view from the macOS storyboard")
+with open(board, "w") as f:
+    f.write(xml)
 
 icons = os.path.join(proj, "Shared (App)", "Assets.xcassets", "AppIcon.appiconset")
 for name in os.listdir(os.path.join(src, "AppIcon")):

@@ -1,8 +1,10 @@
 import { LISTS, parseFilterList, toRules, groupCosmetic, ruleKey } from "../lib/filters.js";
 import { isAllowlisted, isSiteHost } from "../lib/host.js";
+import { activeBlocks, blockHosts, blockRules } from "../lib/sites.js";
 import { readSettings } from "./settings.js";
 
 export const APP_NAME = chrome.runtime.getManifest().short_name;
+export const BLOCK_RULE_START = 5000;
 export const CUSTOM_RULE_START = 10000;
 export const REMOTE_RULE_START = 100000;
 const dnr = chrome.declarativeNetRequest;
@@ -13,6 +15,9 @@ export const DYNAMIC_LIMIT = Math.min(30000, dnr.MAX_NUMBER_OF_DYNAMIC_RULES ?? 
 export const CAN_DISABLE_STATIC = typeof dnr.updateStaticRules === "function" && typeof dnr.getDisabledRuleIds === "function";
 export const DISABLED_STATIC_LIMIT = 5000;
 const ALLOWLIST_PRIORITY = 100;
+const BLOCK_PRIORITY = 1000;
+const MAX_ALLOWLIST_RULES = BLOCK_RULE_START - 1;
+export const MAX_BLOCK_RULES = CUSTOM_RULE_START - BLOCK_RULE_START;
 const MAX_CUSTOM_RULES = 25000;
 const APPLY_DEBOUNCE_MS = 50;
 
@@ -40,12 +45,13 @@ async function dynamicBudget(settings) {
 }
 
 async function applyDynamicRules(settings) {
-  const rules = settings.allowlist.map((domain, i) => ({
+  const rules = settings.allowlist.slice(0, MAX_ALLOWLIST_RULES).map((domain, i) => ({
     id: i + 1,
     priority: ALLOWLIST_PRIORITY,
     action: { type: "allowAllRequests" },
     condition: { requestDomains: [domain], resourceTypes: ["main_frame"] }
   }));
+  rules.push(...siteBlockRules(settings));
   rules.push(...customFilters(settings.customFilters).rules);
 
   const limit = await dynamicBudget(settings);
@@ -68,6 +74,8 @@ async function applyDynamicRules(settings) {
     await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
   }
 }
+
+export const siteBlockRules = (settings) => blockRules(activeBlocks(settings).slice(0, MAX_BLOCK_RULES), BLOCK_RULE_START, BLOCK_PRIORITY);
 
 async function applyRulesets(settings) {
   const active = settings.enabled ? settings.enabledLists.flatMap((id) => [id, `${id}-extra`]) : [];
@@ -106,11 +114,18 @@ function excludeMatchesFor(domains) {
   return domains.filter((d) => isSiteHost(d) && !d.includes(":")).map((d) => (/^[\d.]+$/.test(d) ? `*://${d}/*` : `*://*.${d}/*`));
 }
 
+function siteBlockScript(settings) {
+  const hosts = blockHosts(activeBlocks(settings));
+  if (settings.enabled && settings.siteBlocker && settings.youtubeMusicOnly) hosts.push("youtube.com");
+  const matches = [...new Set(excludeMatchesFor(hosts))].sort();
+  return matches.length ? [{ id: "site-block", js: ["content/site-block.js"], matches, runAt: "document_start", allFrames: true }] : [];
+}
+
 function desiredScripts(settings) {
   if (!settings.enabled) return [];
   const excludeMatches = excludeMatchesFor(settings.allowlist);
   const everywhere = { matches: ["<all_urls>"], excludeMatches, runAt: "document_start", allFrames: true };
-  const scripts = [{ id: "cosmetic", js: ["content/cosmetic.js"], ...everywhere }];
+  const scripts = [...siteBlockScript(settings), { id: "cosmetic", js: ["content/cosmetic.js"], ...everywhere }];
   if (settings.blockPopups) scripts.push({ id: "clicks", js: ["content/clicks.js"], ...everywhere });
   const strict = settings.strictPopupSites.filter((d) => !isAllowlisted(d, settings.allowlist));
   if (strict.length) {
@@ -124,7 +139,7 @@ function desiredScripts(settings) {
       matchOriginAsFallback: true
     });
   }
-  if (settings.youtube && settings.enabledLists.includes("ads")) {
+  if (settings.youtube) {
     const youtube = { matches: ["*://*.youtube.com/*"], excludeMatches };
     scripts.push(
       { id: "yt-main", js: ["content/youtube-main.js"], ...youtube, runAt: "document_start", world: "MAIN", allFrames: true },

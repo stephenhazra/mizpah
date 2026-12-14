@@ -1,0 +1,19 @@
+body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+main { max-width: 520px; width: 100%; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px 24px; }
+.mark { display: block; margin: 0 auto 12px; }
+h1 { font-size: 26px; margin: 0 0 8px; }
+.site { display: inline-block; margin: 0 0 16px; padding: 4px 12px; border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.message { font-size: 17px; margin: 0 0 8px; overflow-wrap: anywhere; white-space: pre-line; }
+.attempts { color: var(--muted); font-size: 13px; margin: 0 0 16px; min-height: 1em; }
+.verse { margin: 0 0 20px; padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 8px; text-align: left; }
+.verse blockquote { margin: 0 0 8px; font-size: 15px; }
+.verse figcaption { color: var(--muted); font-size: 13px; }
+.actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.actions button { min-width: 120px; }
+button.link { background: none; border: 0; padding: 4px; color: var(--accent-fg); text-decoration: underline; font-size: 13px; }
+.manage { margin: 16px 0 0; }
+body.framed { min-height: 0; padding: 8px; }
+body.framed main { padding: 12px; border-radius: 8px; }
+body.framed .mark, body.framed .attempts, body.framed .verse, body.framed .actions, body.framed .manage, body.framed .message { display: none; }
+body.framed h1 { font-size: 15px; }
+body.framed .site { margin: 0; }

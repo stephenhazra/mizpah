@@ -1,6 +1,6 @@
 import { LISTS, parseFilterList, groupCosmetic, ruleHash, plainAdDomains } from "../lib/filters.js";
 import { readSettings } from "./settings.js";
-import { APP_NAME, DYNAMIC_LIMIT, DISABLED_STATIC_LIMIT, CAN_DISABLE_STATIC, customFilters, queueApply } from "./apply.js";
+import { APP_NAME, DYNAMIC_LIMIT, DISABLED_STATIC_LIMIT, CAN_DISABLE_STATIC, customFilters, queueApply, siteBlockRules } from "./apply.js";
 import { remoteCosmeticKey, forgetRemoteCosmetic } from "./cosmetic.js";
 import { forgetPopupMatcher } from "./popup-guard.js";
 
@@ -119,7 +119,7 @@ async function refreshLists() {
   if (status.errors.length < LISTS.length) status.lastSuccess = Date.now();
 
   const settings = await readSettings();
-  const used = settings.allowlist.length + customFilters(settings.customFilters).rules.length;
+  const used = settings.allowlist.length + siteBlockRules(settings).length + customFilters(settings.customFilters).rules.length;
   status.rebuild = await rebuildReasons(status, DYNAMIC_LIMIT - used);
 
   Object.assign(update, { remoteNetwork, remoteDisabled, remoteRetired, listUpdate: status });

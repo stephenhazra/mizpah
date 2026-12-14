@@ -2,7 +2,7 @@
 //  AppDelegate.swift
 //  macOS (App)
 //
-//  Created by Stephen Hazra on 2026-11-08.
+//  Created by Stephen Hazra on 2026-12-14.
 //
 
 import Cocoa

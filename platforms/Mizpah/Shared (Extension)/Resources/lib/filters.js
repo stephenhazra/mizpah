@@ -13,7 +13,7 @@ export const LISTS = [
   },
   {
     id: "annoyances",
-    name: "Annoyances",
+    name: "Annoyances and cookie banners",
     description: "Cookie banners, newsletter pop-ups and social widgets",
     sources: ["https://secure.fanboy.co.nz/fanboy-annoyance.txt"]
   }

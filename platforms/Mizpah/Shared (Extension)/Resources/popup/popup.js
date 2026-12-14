@@ -28,6 +28,8 @@ function render() {
   strict.disabled = !state.enabled || state.allowlisted;
   strict.setAttribute("aria-pressed", String(!!state.strictPopups));
   strict.classList.toggle("on", state.strictPopups);
+  $("blockSite").hidden = !state.hostname || !state.siteBlocker;
+  $("blockSite").disabled = !state.enabled;
   $("rebuild").hidden = !state.rebuild?.length;
   $("status").textContent = !state.enabled ? "Blocking is paused everywhere" : state.hostname && state.allowlisted ? "Hide an element and pop-up blocking are unavailable on trusted sites" : "";
 }
@@ -78,6 +80,13 @@ $("strictPopups").addEventListener("click", async () => {
   await send({ type: "toggleStrictPopups", hostname: state.hostname, strict: !state.strictPopups });
   $("note").hidden = false;
   await refresh();
+});
+
+$("blockSite").addEventListener("click", async () => {
+  if (!(await send({ type: "blockSite", hostname: state.hostname }))) return;
+  await send({ type: "waitApplied" }).catch(() => {});
+  chrome.tabs.reload(tab.id);
+  window.close();
 });
 
 $("picker").addEventListener("click", async () => {

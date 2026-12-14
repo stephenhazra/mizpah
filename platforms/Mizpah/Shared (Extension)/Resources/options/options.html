@@ -45,6 +45,37 @@
     </section>
 
     <section>
+      <h2>Site blocker</h2>
+      <label class="row">
+        <div><strong id="siteBlockerName">Block sites I choose</strong><p id="siteBlockerInfo">Opens a block page instead of these sites, including when another page embeds them.</p></div>
+        <span class="switch"><input type="checkbox" id="siteBlocker" role="switch" aria-labelledby="siteBlockerName" aria-describedby="siteBlockerInfo"><span></span></span>
+      </label>
+      <form id="blockForm" class="add">
+        <label for="blockInput" class="sr-only">Site to block</label>
+        <input id="blockInput" type="text" placeholder="example.com or example.com/path" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off">
+        <button class="primary" type="submit">Block</button>
+      </form>
+      <p id="blockStatus" role="status" class="status"></p>
+      <ul id="blockedList" class="blocked" aria-label="Blocked sites"></ul>
+      <p id="blockedEmpty" class="empty">No sites blocked yet.</p>
+      <label class="row">
+        <div><strong id="shortsName">Block YouTube Shorts</strong><p id="shortsInfo">Blocks youtube.com/shorts and hides Shorts shelves and tabs.</p></div>
+        <span class="switch"><input type="checkbox" id="shorts" role="switch" aria-labelledby="shortsName" aria-describedby="shortsInfo"><span></span></span>
+      </label>
+      <label class="row">
+        <div><strong id="musicOnlyName">YouTube: music videos only</strong><p id="musicOnlyInfo">Blocks YouTube videos outside the Music category.</p></div>
+        <span class="switch"><input type="checkbox" id="youtubeMusicOnly" role="switch" aria-labelledby="musicOnlyName" aria-describedby="musicOnlyInfo"><span></span></span>
+      </label>
+      <label class="row">
+        <div><strong id="versesName">Bible verses on the block page</strong><p id="versesInfo">Shows a verse from the World English Bible, bundled with Mizpah.</p></div>
+        <span class="switch"><input type="checkbox" id="blockVerses" role="switch" aria-labelledby="versesName" aria-describedby="versesInfo"><span></span></span>
+      </label>
+      <h3 id="messageHeading">Block page message</h3>
+      <textarea id="blockMessage" aria-labelledby="messageHeading" rows="2" maxlength="500" placeholder="You chose to block this site."></textarea>
+      <div class="bar"><button class="primary" id="saveMessage">Save message</button><button id="clearCounts">Reset block counts</button><span id="messageStatus" role="status"></span></div>
+    </section>
+
+    <section>
       <h2 id="allowHeading">Trusted sites</h2>
       <p id="allowHelp">Blocking is off on these domains and their subdomains. One per line.</p>
       <textarea id="allowlist" aria-labelledby="allowHeading" aria-describedby="allowHelp" rows="6" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="example.com"></textarea>
@@ -73,7 +104,7 @@
         <input type="file" id="importFile" accept="application/json" hidden>
         <span id="backupStatus" role="status"></span>
       </div>
-      <p id="backupNote">The file lists your trusted sites and custom filters, so keep it private.</p>
+      <p id="backupNote">The file lists your trusted sites, blocked sites and custom filters, so keep it private.</p>
     </section>
 
     <section>

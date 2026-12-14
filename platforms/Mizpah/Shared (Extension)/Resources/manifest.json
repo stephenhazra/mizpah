@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Mizpah Ad Blocker",
   "short_name": "Mizpah",
-  "version": "1.0.0",
-  "description": "Blocks ads, trackers, pop-ups and cookie banners. Fast, private, built on EasyList with daily filter updates.",
+  "version": "1.2.0",
+  "description": "Blocks ads, trackers, pop-ups, cookie banners and sites you choose. Private, with daily EasyList updates.",
   "permissions": [
     "declarativeNetRequest",
     "declarativeNetRequestFeedback",
@@ -38,6 +38,16 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "blocked/blocked.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
   "declarative_net_request": {
     "rule_resources": [
       {

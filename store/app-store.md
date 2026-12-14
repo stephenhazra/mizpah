@@ -94,7 +94,7 @@ Mizpah is a Safari Web Extension. The app itself only explains how to turn the e
 
 To test on iPhone or iPad: open Settings › Apps › Safari › Extensions › Mizpah Ad Blocker, turn on Allow Extension and set All Websites to Allow. Then open any ad-supported site in Safari, for example https://www.forbes.com. Tap the puzzle-piece icon in the address bar and choose Mizpah Ad Blocker to see the controls.
 
-To test on Mac: open Safari › Settings › Extensions, tick Mizpah Ad Blocker, click Edit Websites and set Other Websites to Allow. Then visit an ad-supported site and click the Mizpah button in the toolbar.
+To test on Mac: open Mizpah and click Open Safari Settings…, or open Safari › Settings › Extensions yourself. Tick Mizpah Ad Blocker, click Edit Websites and set Other Websites to Allow. The Mac app's window is built from native controls and shows these steps at launch; the empty window reported for 1.0.0 came from a web view and is fixed. Then visit an ad-supported site and click the Mizpah button in the toolbar.
 
 To test the site blocker: open Mizpah's settings (Mac: Safari › Settings › Extensions › Mizpah Ad Blocker › Preferences; iPhone and iPad: Mizpah's controls › Settings), type example.com under Site blocker and tap Block. Opening https://example.com in Safari now shows Mizpah's block page. "Block YouTube Shorts" does the same for youtube.com/shorts.
 

@@ -152,6 +152,12 @@
                 "Mizpah Extension (iOS)/resources",
                 "Mizpah Extension (macOS)/resources",
               ],
+            }, {
+              "path": "Resources/blocked",
+              "target-membership": [
+                "Mizpah Extension (iOS)/resources",
+                "Mizpah Extension (macOS)/resources",
+              ],
             },
           ],
         }, {
@@ -234,18 +240,18 @@
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/Mizpah.app", "id": "6FD251D530A185BC00EA0D32", "type": "wrapper.application", "index": false },
-        { "path": "<PRODUCTS>/Mizpah.app", "id": "6FD251E730A185BC00EA0D32", "type": "wrapper.application", "index": false },
-        { "path": "<PRODUCTS>/Mizpah Extension.appex", "id": "6FD251F330A185BC00EA0D32", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Mizpah (iOS)/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
-        { "path": "<PRODUCTS>/Mizpah Extension.appex", "id": "6FD251FD30A185BC00EA0D32", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Mizpah (macOS)/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/Mizpah.app", "id": "6F783C3B30D0414700F09471", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Mizpah.app", "id": "6F783C4D30D0414700F09471", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Mizpah Extension.appex", "id": "6F783C5930D0414700F09471", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Mizpah (iOS)/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/Mizpah Extension.appex", "id": "6F783C6330D0414700F09471", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Mizpah (macOS)/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
       ],
     },
   ],
   "targets": [
     {
       "name": "Mizpah (iOS)",
-      "id": "6FD251D430A185BC00EA0D32",
-      "product": "id:6FD251D530A185BC00EA0D32",
+      "id": "6F783C3A30D0414700F09471",
+      "product": "id:6F783C3B30D0414700F09471",
       "product-type": "application",
       "dependencies": [
         "Mizpah Extension (iOS)",
@@ -264,7 +270,7 @@
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "2611090438",
+        "CURRENT_PROJECT_VERSION": "2612141522",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "iOS (App)/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "Mizpah",
@@ -281,7 +287,7 @@
           "$(inherited)",
           "@executable_path/Frameworks",
         ],
-        "MARKETING_VERSION": "1.0.0",
+        "MARKETING_VERSION": "1.2.0",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",
@@ -302,8 +308,8 @@
       },
     }, {
       "name": "Mizpah (macOS)",
-      "id": "6FD251E630A185BC00EA0D32",
-      "product": "id:6FD251E730A185BC00EA0D32",
+      "id": "6F783C4C30D0414700F09471",
+      "product": "id:6F783C4D30D0414700F09471",
       "product-type": "application",
       "dependencies": [
         "Mizpah Extension (macOS)",
@@ -322,7 +328,7 @@
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "2611090438",
+        "CURRENT_PROJECT_VERSION": "2612141522",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
@@ -338,7 +344,7 @@
           "@executable_path/../Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "14.0",
-        "MARKETING_VERSION": "1.0.0",
+        "MARKETING_VERSION": "1.2.0",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",
@@ -358,8 +364,8 @@
       },
     }, {
       "name": "Mizpah Extension (iOS)",
-      "id": "6FD251F230A185BC00EA0D32",
-      "product": "id:6FD251F330A185BC00EA0D32",
+      "id": "6F783C5830D0414700F09471",
+      "product": "id:6F783C5930D0414700F09471",
       "product-type": "app-extension",
       "build-phases": [
         "compile-sources",
@@ -368,7 +374,7 @@
       ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "2611090438",
+        "CURRENT_PROJECT_VERSION": "2612141522",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "iOS (Extension)/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "Mizpah Extension",
@@ -378,7 +384,7 @@
           "@executable_path/Frameworks",
           "@executable_path/../../Frameworks",
         ],
-        "MARKETING_VERSION": "1.0.0",
+        "MARKETING_VERSION": "1.2.0",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",
@@ -397,8 +403,8 @@
       },
     }, {
       "name": "Mizpah Extension (macOS)",
-      "id": "6FD251FC30A185BC00EA0D32",
-      "product": "id:6FD251FD30A185BC00EA0D32",
+      "id": "6F783C6230D0414700F09471",
+      "product": "id:6F783C6330D0414700F09471",
       "product-type": "app-extension",
       "build-phases": [
         "compile-sources",
@@ -407,7 +413,7 @@
       ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "2611090438",
+        "CURRENT_PROJECT_VERSION": "2612141522",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
@@ -419,7 +425,7 @@
           "@executable_path/../../../../Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "14.0",
-        "MARKETING_VERSION": "1.0.0",
+        "MARKETING_VERSION": "1.2.0",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",
