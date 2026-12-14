@@ -108,6 +108,8 @@ The extension downloads public filter lists from easylist.to and secure.fanboy.c
 
 Upload from `store/apple/`:
 
+To regenerate them, run `tools/mac-window.sh` to capture the Mac app's window from the archived app (it needs Screen Recording permission), then `node tools/apple-assets.mjs`.
+
 | Device slot | Files |
 | --- | --- |
 | iPhone with Dynamic Island (medium display) | iphone-1.jpg, iphone-2.png, iphone-3.png |

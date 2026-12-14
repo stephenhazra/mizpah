@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdtempSync, rmSync, writeFileSync, readFileSync, readdirSync, copyFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, readdirSync, copyFileSync, mkdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,11 +20,8 @@ const buildInfo = JSON.parse(readFileSync(join(root, "rules", "build-info.json")
 const ruleCount = (Math.floor(Object.values(buildInfo.counts).reduce((n, c) => n + c, 0) / 1000) * 1000).toLocaleString("en-US");
 const results = JSON.parse(readFileSync(join(root, "store", "results.json"), "utf8")).results.map((r) => [r.site, r.adSlots]);
 const EXT_DIR = stageExtension(root);
-const APP_PAGE = join(WORK, "app");
-mkdirSync(join(APP_PAGE, "Base.lproj"), { recursive: true });
-copyFileSync(join(root, "platforms", "apple", "Main.html"), join(APP_PAGE, "Base.lproj", "Main.html"));
-for (const name of ["Style.css", "Script.js"]) copyFileSync(join(root, "platforms", "apple", name), join(APP_PAGE, name));
-copyFileSync(join(root, "platforms", "apple", "AppIcon", "mac-icon-128@2x.png"), join(APP_PAGE, "Icon.png"));
+const macPng = join(outDir, "src", "mac-window.png");
+if (!existsSync(macPng)) throw new Error("store/apple/src/mac-window.png is missing. Run tools/mac-window.sh");
 
 const chrome = launchChrome({ profilePrefix: "apple-assets-", args: ["--hide-scrollbars", ...(process.argv[2] ? [] : demo.chromeArgs)] });
 const { send } = chrome;
@@ -102,12 +99,6 @@ try {
   const host = process.argv[2] ? new URL(SITE).hostname.replace(/^www\./, "") : "a demo news page";
   const img = `file://${popupPng}`;
 
-  const mac = await open(`file://${encodeURI(join(APP_PAGE, "Base.lproj", "Main.html"))}`, 640, 720, 2, 1500);
-  await mac.ev("show('mac', true); document.body.style.font = '15px -apple-system, system-ui, sans-serif'");
-  await sleep(300);
-  const macPng = join(WORK, "mac-app.png");
-  await mac.shot(macPng);
-
   await compose("iphone-2", 1206, 2622, ...popupScreen(1206, 2622, img, 820, blocked, host, 1.14));
   await compose("iphone-3", 1206, 2622, ...chartScreen(1206, 2622, 1.1, true));
   await compose("ipad-2", 2064, 2752, ...popupScreen(2064, 2752, img, 1000, blocked, host, 1.5));
@@ -127,7 +118,7 @@ try {
     h1 { font-size:112px; line-height:1.05; font-weight:800; letter-spacing:-2px; }
     h1 span { color:var(--accent); }
     p { margin-top:44px; font-size:46px; line-height:1.45; color:var(--muted); max-width:1050px; }
-    img { width:1060px; border-radius:36px; box-shadow:0 40px 110px rgba(0,0,0,.6); }
+    img { width:912px; filter:drop-shadow(0 40px 60px rgba(0,0,0,.6)); }
   `, `<div class="wrap"><div><h1>Private<br>by design.<br><span>No data collected.</span></h1>
       <p>No accounts, no analytics, no tracking. Everything runs on your Mac.</p></div><img src="file://${macPng}" alt=""></div>`);
   for (const file of readdirSync(OUT)) copyFileSync(join(OUT, file), join(outDir, file));
