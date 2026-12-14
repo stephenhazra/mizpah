@@ -10,7 +10,7 @@ Guideline 2.1(a), empty window at launch on macOS.
 
 Hello,
 
-Thank you for the report. I reproduced the empty window on macOS 27 and fixed it in version 1.2.0 (build 2612141522).
+Thank you for the report. I reproduced the empty window on macOS 27 and fixed it in version 1.2.0 (build 2612141605).
 
 **Cause.** The Mac app drew its only screen in a web view. The app is sandboxed and has no network entitlement, because the app itself never uses the network. On macOS 27 the web view's helper processes exit at launch when that entitlement is missing, so the window stayed empty. The Safari extension itself was not affected.
 
@@ -43,7 +43,7 @@ Guideline 1.5 (Support URL) and Guideline 2.1 (demo video). Replace `VIDEO_LINK`
 
 Hello,
 
-Thank you for the review. Both points are addressed in version 1.2.0 (build 2612141522).
+Thank you for the review. Both points are addressed in version 1.2.0 (build 2612141605).
 
 **Guideline 1.5, Support URL.** The Support URL is now https://stephenhazra.github.io/mizpah/support.html. The page gives a support contact email, stephenhazra@gmail.com, a link for public reports, and answers to common questions: turning the extension on for iPhone, iPad and Mac, trusting a site, reporting a broken site, using the site blocker, and what data is collected (none).
 
