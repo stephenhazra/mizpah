@@ -1,11 +1,14 @@
 import { VERSES } from "./verses.js";
+import { normalizeBlockEntry } from "../lib/sites.js";
 
 const $ = (id) => document.getElementById(id);
 const DEFAULT_MESSAGE = "You chose to block this site.";
+const REASONS = { music: "Only music videos are allowed" };
 const ROTATE_MS = 15000;
 const params = new URLSearchParams(location.search);
-const site = params.get("site") || "";
-const reason = params.get("reason");
+const rawSite = params.get("site") || "";
+const site = normalizeBlockEntry(rawSite) === rawSite ? rawSite : "";
+const reason = Object.hasOwn(REASONS, params.get("reason")) ? REASONS[params.get("reason")] : "";
 const framed = window !== top;
 
 document.body.classList.toggle("framed", framed);

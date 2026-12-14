@@ -664,6 +664,12 @@ try {
     (await ev("chrome.storage.local.get('blockAttempts')")).blockAttempts
   ], [{ message: "You chose to block this site.", attempts: "You've tried to open this 1 time.", verse: false, verseText: false }, { "blocked.test": 1 }]);
   await check("block page is styled from extension resources", () => sb.ev("getComputedStyle(document.querySelector('main')).borderRadius"), "16px");
+  await check("block page ignores made-up site names and reasons in its URL", async () => {
+    await sb.ev(`location.href=${JSON.stringify(`${BLOCK_URL}?site=${encodeURIComponent("Call 555-0100 now")}&reason=${encodeURIComponent("Zqx fake warning")}`)}`).catch(() => {});
+    await waitFor(async () => (await sb.ev("document.readyState").catch(() => "")) === "complete", { timeout: 5000 });
+    await sleep(300);
+    return sb.ev("[document.getElementById('site').hidden, document.body.innerText.includes('555') || document.body.innerText.includes('Zqx')]");
+  }, [true, false]);
   await set({ allowlist: ["blocked.test"] });
   await check("trusting a blocked site does not unblock it", () => outcome("http://blocked.test/", "main_frame", "http://blocked.test"), "redirect");
   await set({ allowlist: [] });
@@ -861,7 +867,7 @@ try {
     await sleep(1500);
     return yt.ev("location.href");
   }, "https://www.youtube.com/watch?v=music1");
-  await check("youtube: other videos show the block page in music-only mode", () => landsOn(yt, "history.pushState({},'','/watch?v=game1')"), "?site=youtube.com&reason=Only+music+videos+are+allowed");
+  await check("youtube: other videos show the block page in music-only mode", () => landsOn(yt, "history.pushState({},'','/watch?v=game1')"), "?site=youtube.com&reason=music");
   await yt.navigate("https://www.youtube.com/");
   await check("youtube: Shorts pages show the block page", () => landsOn(yt, "location.href='/shorts/abc'"), "?site=youtube.com%2Fshorts");
   await set({ blockedSites: [], youtubeMusicOnly: false }, async () => !(await scriptIds()).includes("site-block"));

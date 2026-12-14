@@ -71,7 +71,7 @@ yt-tab-shape[tab-title="Shorts"],ytm-reel-shelf-renderer,ytm-pivot-bar-item-rend
     setShorts(!!verdict.shorts);
     if (!verdict.musicOnly || window !== top || location.pathname !== "/watch") return;
     const id = new URLSearchParams(location.search).get("v");
-    if (id && !(await isMusic(id)) && new URLSearchParams(location.search).get("v") === id) block(location.hostname.replace(/^www\.|^m\./, ""), "Only music videos are allowed");
+    if (id && !(await isMusic(id)) && new URLSearchParams(location.search).get("v") === id) block(location.hostname.replace(/^www\.|^m\./, ""), "music");
   }
 
   function onChange() {
