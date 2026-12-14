@@ -68,7 +68,7 @@ Mac: Safari › Settings › Extensions. Tick Mizpah Ad Blocker, then set Other 
 
 adblock,ad blocker,content blocker,privacy,tracker,popup,cookie,block ads,site blocker,block sites
 
-**Support URL:** https://github.com/stephenhazra/mizpah/issues
+**Support URL:** https://stephenhazra.github.io/mizpah/support.html
 
 **Marketing URL:** https://stephenhazra.github.io/mizpah/
 
@@ -90,13 +90,17 @@ Choose **Data Not Collected**. Mizpah collects no data, and nothing is sent anyw
 
 **Notes for the reviewer**
 
+Demo video recorded on a physical iPhone, showing Safari before and after Mizpah, the permission steps and every feature: VIDEO_LINK
+
+Support: https://stephenhazra.github.io/mizpah/support.html (contact email stephenhazra@gmail.com).
+
 Mizpah is a Safari Web Extension. The app itself only explains how to turn the extension on.
 
-To test on iPhone or iPad: open Settings › Apps › Safari › Extensions › Mizpah Ad Blocker, turn on Allow Extension and set All Websites to Allow. Then open any ad-supported site in Safari, for example https://www.forbes.com. Tap the puzzle-piece icon in the address bar and choose Mizpah Ad Blocker to see the controls.
+To test on iPhone or iPad: open Settings › Apps › Safari › Extensions › Mizpah Ad Blocker, turn on Allow Extension and set All Websites to Allow. Then open any ad-supported site in Safari, for example https://www.forbes.com. Open the page menu in the address bar and choose Mizpah Ad Blocker to see the controls.
 
 To test on Mac: open Mizpah and click Open Safari Settings…, or open Safari › Settings › Extensions yourself. Tick Mizpah Ad Blocker, click Edit Websites and set Other Websites to Allow. The Mac app's window is built from native controls and shows these steps at launch; the empty window reported for 1.0.0 came from a web view and is fixed. Then visit an ad-supported site and click the Mizpah button in the toolbar.
 
-To test the site blocker: open Mizpah's settings (Mac: Safari › Settings › Extensions › Mizpah Ad Blocker › Preferences; iPhone and iPad: Mizpah's controls › Settings), type example.com under Site blocker and tap Block. Opening https://example.com in Safari now shows Mizpah's block page. "Block YouTube Shorts" does the same for youtube.com/shorts.
+To test the site blocker: open Mizpah's settings (Mac: Safari › Settings › Extensions › Mizpah Ad Blocker › Settings; iPhone and iPad: Mizpah's controls › Settings), type example.com under Site blocker and tap Block. Opening https://example.com in Safari now shows Mizpah's block page. "Block YouTube Shorts" does the same for youtube.com/shorts.
 
 The extension downloads public filter lists from easylist.to and secure.fanboy.co.nz once a day. These are data files, not code. The block page and its Bible verses are bundled; nothing else is downloaded. The source code is at https://github.com/stephenhazra/mizpah.
 
@@ -116,6 +120,7 @@ Upload from `store/apple/`:
 2. Run `tools/safari.sh` to regenerate the Xcode project with the App Store settings.
 3. Put your Apple team ID in `platforms/team.local` (gitignored) or set `APPLE_TEAM_ID`, then run `tools/apple-archive.sh`. It archives both apps into `dist/apple` without writing the team ID into the project.
 4. Open each archive in Xcode's Organizer (Window › Organizer) and click Distribute App › App Store Connect.
-5. In App Store Connect, attach both builds to the new version, add the screenshots, and submit for review.
+5. Record the demo video from `store/demo-video-script.md`, host it, and replace `VIDEO_LINK` in the reviewer notes.
+6. In App Store Connect, attach both builds to the new version, add the screenshots, and submit for review.
 
 For later versions, raise `version` in `manifest.json` and set a higher build number, for example `BUILD_NUMBER=2 tools/safari.sh`.

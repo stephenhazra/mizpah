@@ -14,7 +14,8 @@ const PATTERNS = [
   [/\b[A-Za-z0-9._%+-]+@(?!(?:users\.)?noreply\.github\.com)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "email address"]
 ];
 const LITERALS = [root, homedir()].filter((s) => s && s.length > 3);
-const ALLOWED_EMAIL = [JSON.parse(readFileSync(join(root, "tools", "release.config.json"), "utf8")).geckoId];
+const config = JSON.parse(readFileSync(join(root, "tools", "release.config.json"), "utf8"));
+const ALLOWED_EMAIL = [config.geckoId, config.supportEmail];
 const HARMLESS_EMAIL = /@(\d+x\.(png|jpe?g)|([a-z0-9-]+\.)*example\.(com|org|net))$/i;
 
 function findIn(text, label) {
