@@ -78,7 +78,7 @@ Host permission (all sites): Ads and trackers appear on every site, so filtering
 
 **Homepage URL:** https://stephenhazra.github.io/mizpah/
 
-**Support URL:** https://github.com/stephenhazra/mizpah/issues
+**Support URL:** https://stephenhazra.github.io/mizpah/support.html
 
 **Notes for certification (Microsoft Edge Add-ons)**
 

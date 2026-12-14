@@ -66,8 +66,10 @@ try {
   console.log("matched:", await matched(), "popup shows:", blocked);
   if (!(Number(String(blocked).replace(/\D/g, "")) > 0)) throw new Error(`popup shows ${blocked} blocked requests`);
 
-  await opt.ev("window.scrollTo(0,0)");
-  await opt.shot(join(OUT, "screenshot-2.png"));
+  const settings = await open(`chrome-extension://${ext}/options/options.html`, 1280, 800, 2000);
+  if (!(await settings.ev(`document.getElementById("blockPopups").checked`))) throw new Error("settings page did not load the saved settings");
+  await settings.shot(join(OUT, "screenshot-2.png"));
+  await settings.close();
 
   const popupImg = `file://${join(WORK, "popup.png")}`;
   const host = process.argv[2] ? new URL(SITE).hostname.replace(/^www\./, "") : "a demo news page";
